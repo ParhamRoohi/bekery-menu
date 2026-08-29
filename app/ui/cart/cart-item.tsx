@@ -5,11 +5,13 @@ type cartItemProps = {
   title: string;
   price: number;
   quantity: number;
+  variantName?: string;
   updateCartItem: (item: {
     id: number;
     title: string;
     price: number;
     quantity: number;
+    variantName?: string;
   }) => void;
 };
 
@@ -18,27 +20,31 @@ export default function cartItem({
   title,
   price,
   quantity,
+  variantName,
   updateCartItem,
 }: cartItemProps) {
   const itemTotal = price * quantity;
-  
+
   return (
     <section className="flex flex-row justify-between">
       <div className="flex flex-col items-end gap-1">
         <span className="text-[#065b52] text-sm font-bold flex justify-start w-full ">
           {title}
         </span>
-        {/* <span className="text-[#bb5327] text-sm font-normal flex justify-start w-full">
-          {price.toLocaleString("fa-IR")} هزار تومان
-        </span> */}
         <span className="text-[#065b52]  text-sm font-normal flex justify-start w-full">
-                {itemTotal.toLocaleString("fa-IR")} هزار تومان
+          {itemTotal.toLocaleString("fa-IR")} هزار تومان
         </span>
       </div>
       <div className="flex flex-row gap-2 items-center justify-between">
         <button
           onClick={() =>
-            updateCartItem({ id, title, price, quantity: quantity + 1 })
+            updateCartItem({
+              id,
+              title,
+              price,
+              quantity: quantity + 1,
+              variantName,
+            })
           }
         >
           <svg
@@ -59,7 +65,13 @@ export default function cartItem({
         </span>
         <button
           onClick={() =>
-            updateCartItem({ id, title, price, quantity: quantity - 1 })
+            updateCartItem({
+              id,
+              title,
+              price,
+              quantity: quantity - 1,
+              variantName,
+            })
           }
         >
           <svg
@@ -74,7 +86,9 @@ export default function cartItem({
         </button>
 
         <button
-          onClick={() => updateCartItem({ id, title, price, quantity: 0 })}
+          onClick={() =>
+            updateCartItem({ id, title, price, quantity: 0, variantName })
+          }
           className="ml-2"
         >
           <svg

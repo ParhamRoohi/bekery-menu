@@ -5,7 +5,13 @@ import CartItem from "../../ui/cart/cart-item";
 import { useCart } from "../../context/cart-context";
 
 import Link from "next/link";
-type CartItem = { id: number; title: string; price: number; quantity: number };
+type CartItem = {
+  id: number;
+  title: string;
+  price: number;
+  quantity: number;
+  variantName?: string;
+};
 
 export default function Page() {
   const { cart, updateCartItem } = useCart();
@@ -65,6 +71,7 @@ export default function Page() {
                 title={item.title}
                 price={item.price}
                 quantity={item.quantity}
+                variantName={item.variantName}
                 updateCartItem={updateCartItem}
               />
             ))}

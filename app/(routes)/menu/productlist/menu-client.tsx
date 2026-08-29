@@ -57,7 +57,14 @@ interface MenuClientProps {
 
 export default function MenuClient({ products }: MenuClientProps) {
   const { cart } = useCart();
-  const [activeCategory, setActiveCategory] = useState<string>("");
+  const [activeCategory, setActiveCategory] = useState<string>(() => {
+    // Load saved category from localStorage on initial render
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("activeMenuCategory");
+      return saved || "";
+    }
+    return "";
+  });
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
   const stickyHeaderRef = useRef<HTMLDivElement | null>(null);
 
@@ -120,6 +127,13 @@ export default function MenuClient({ products }: MenuClientProps) {
     }
   }, [categories, activeCategory]);
 
+  // Save active category to localStorage whenever it changes
+  useEffect(() => {
+    if (activeCategory) {
+      localStorage.setItem("activeMenuCategory", activeCategory);
+    }
+  }, [activeCategory]);
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -157,11 +171,23 @@ export default function MenuClient({ products }: MenuClientProps) {
     0,
   );
 
+  // Get dynamic background color based on active category
+  const getPageBackgroundColor = () => {
+    // Check for commercial-related category (matches "کامرسیال" or "commercial")
+    if (
+      activeCategory.includes("کامرسیال") ||
+      activeCategory.toLowerCase().includes("commercial")
+    ) {
+      return "bg-[#e8d5b7]"; // Custom background color for commercial category
+    }
+    return "bg-[#f6e7ce]"; // Default background color
+  };
+
   return (
-    <section className="relative pb-20">
+    <section className={`relative pb-20 ${getPageBackgroundColor()}`}>
       <div
         ref={stickyHeaderRef}
-        className="sticky top-0 bg-[#f6e7ce] z-10 shadow-sm"
+        className={`sticky top-0 ${getPageBackgroundColor()} z-10 shadow-sm`}
       >
         <div className="relative flex flex-row items-center justify-center mx-auto w-full py-10">
           <Image
@@ -222,7 +248,7 @@ export default function MenuClient({ products }: MenuClientProps) {
                 key={`${product.productId}-${product.title}`}
                 id={product.productId}
                 title={product.title}
-                curPrice={product.price?.currentPrice}
+                curPrice={product.price?.currentPrice || 0}
                 coffeeVariants={product.coffeeVariants}
                 image={getSanityImageUrl(product.productImage?.asset?._ref)}
                 description={product.description}

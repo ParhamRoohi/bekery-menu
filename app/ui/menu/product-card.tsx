@@ -31,7 +31,14 @@ export default function ProductCard({
 
   const cartItem = cart.find((item) => item.id === id);
   const [imgSrc, setImgSrc] = useState(image);
-  const [selectedVariant, setSelectedVariant] = useState<number>(0);
+  // Initialize selectedVariant based on cart's saved variant if exists
+  const initialVariantIndex =
+    cartItem?.variantName && coffeeVariants
+      ? coffeeVariants.findIndex((v) => v.name === cartItem.variantName)
+      : 0;
+  const [selectedVariant, setSelectedVariant] = useState<number>(
+    initialVariantIndex >= 0 ? initialVariantIndex : 0,
+  );
 
   const productQuantity = cartItem ? cartItem.quantity : 0;
 
@@ -48,25 +55,63 @@ export default function ProductCard({
     return curPrice;
   };
 
+  // Keep selectedVariant in sync with cart's variantName
+  React.useEffect(() => {
+    if (cartItem?.variantName && coffeeVariants) {
+      const cartVariantIndex = coffeeVariants.findIndex(
+        (v) => v.name === cartItem.variantName,
+      );
+      if (cartVariantIndex >= 0 && cartVariantIndex !== selectedVariant) {
+        setSelectedVariant(cartVariantIndex);
+      }
+    }
+  }, [cartItem?.variantName, coffeeVariants, selectedVariant]);
+
+  const handleVariantChange = (newVariantIndex: number) => {
+    setSelectedVariant(newVariantIndex);
+
+    if (productQuantity > 0) {
+      const newVariant = coffeeVariants?.[newVariantIndex];
+      if (newVariant) {
+        updateCartItem({
+          id,
+          title: `${title} ( ${newVariant.name} )`,
+          price: newVariant.price,
+          image,
+          quantity: productQuantity,
+          variantName: newVariant.name,
+        });
+      }
+    }
+  };
+
   const handleIncrease = () => {
     const newQuantity = productQuantity + 1;
+    const currentVariant = coffeeVariants
+      ? coffeeVariants[selectedVariant]
+      : null;
     updateCartItem({
       id,
-      title,
+      title: currentVariant ? `${title} ( ${currentVariant.name} )` : title,
       price: getCurrentPrice(),
       image,
       quantity: newQuantity,
+      variantName: currentVariant?.name,
     });
   };
 
   const handleDecrease = () => {
     const newQuantity = productQuantity > 0 ? productQuantity - 1 : 0;
+    const currentVariant = coffeeVariants
+      ? coffeeVariants[selectedVariant]
+      : null;
     updateCartItem({
       id,
-      title,
+      title: currentVariant ? `${title} ( ${currentVariant.name} )` : title,
       price: getCurrentPrice(),
       image,
       quantity: newQuantity,
+      variantName: currentVariant?.name,
     });
   };
 
@@ -90,7 +135,7 @@ export default function ProductCard({
                 {coffeeVariants.map((variant, index) => (
                   <button
                     key={index}
-                    onClick={() => setSelectedVariant(index)}
+                    onClick={() => handleVariantChange(index)}
                     className={`px-2 py-1 rounded-lg text-xs font-bold transition-all ${
                       selectedVariant === index
                         ? "bg-[#065b52] text-white"
