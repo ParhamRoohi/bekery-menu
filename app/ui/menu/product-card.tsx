@@ -55,7 +55,6 @@ export default function ProductCard({
     return curPrice;
   };
 
-  // Keep selectedVariant in sync with cart's variantName
   React.useEffect(() => {
     if (cartItem?.variantName && coffeeVariants) {
       const cartVariantIndex = coffeeVariants.findIndex(
@@ -70,18 +69,16 @@ export default function ProductCard({
   const handleVariantChange = (newVariantIndex: number) => {
     setSelectedVariant(newVariantIndex);
 
-    if (productQuantity > 0) {
-      const newVariant = coffeeVariants?.[newVariantIndex];
-      if (newVariant) {
-        updateCartItem({
-          id,
-          title: `${title} ( ${newVariant.name} )`,
-          price: newVariant.price,
-          image,
-          quantity: productQuantity,
-          variantName: newVariant.name,
-        });
-      }
+    const newVariant = coffeeVariants?.[newVariantIndex];
+    if (newVariant) {
+      updateCartItem({
+        id,
+        title: `${title} ( ${newVariant.name} )`,
+        price: newVariant.price,
+        image,
+        quantity: productQuantity,
+        variantName: newVariant.name,
+      });
     }
   };
 

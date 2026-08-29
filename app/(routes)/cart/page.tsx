@@ -38,10 +38,10 @@ export default function Page() {
         <main className="mt-10 h-full flex flex-col">
           <div className="flex flex-row items-center justify-between px-6">
             <div className="flex items-center gap-2">
-              <span className="text-stone-600 text-xl font-[450] flex flex-row justify-center gap-1 items-center">
+              <span className="text-[#065b52] text-base font-bold flex flex-row justify-center gap-1 items-center">
                 یادداشت ها
                 {cart.length > 0 && (
-                  <span className="text-bb5327 text-base font-normal w-5 h-5 flex items-center justify-center">
+                  <span className="text-[#065b52] text-base font-normal w-5 h-5 flex items-center justify-center">
                     ({cart.length.toLocaleString("fa-IR")})
                   </span>
                 )}
@@ -76,7 +76,6 @@ export default function Page() {
               />
             ))}
 
-            {/* Total price section - added at the end of the list */}
             {cart.length > 0 && (
               <>
                 <div className="border-t border-stone-400 my-4"></div>
