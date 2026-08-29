@@ -3,6 +3,11 @@ import Image from "next/image";
 import React, { useState } from "react";
 import { useCart } from "../../context/cart-context";
 
+type CoffeeVariant = {
+  name: string;
+  price: number;
+};
+
 type ProductCardProps = {
   id: number;
   title: string;
@@ -10,6 +15,7 @@ type ProductCardProps = {
   prevPrice?: number;
   image: string;
   description?: string;
+  coffeeVariants?: CoffeeVariant[];
 };
 
 export default function ProductCard({
@@ -18,17 +24,28 @@ export default function ProductCard({
   curPrice,
   // prevPrice,
   image,
-  description,
+  // description,
+  coffeeVariants,
 }: ProductCardProps) {
   const { cart, updateCartItem } = useCart();
 
   const cartItem = cart.find((item) => item.id === id);
-     const [imgSrc, setImgSrc] = useState(image);
+  const [imgSrc, setImgSrc] = useState(image);
+  const [selectedVariant, setSelectedVariant] = useState<number>(0);
 
   const productQuantity = cartItem ? cartItem.quantity : 0;
 
   const handleError = () => {
-    setImgSrc("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
+    setImgSrc(
+      "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+    );
+  };
+
+  const getCurrentPrice = () => {
+    if (coffeeVariants && coffeeVariants.length > 0) {
+      return coffeeVariants[selectedVariant].price;
+    }
+    return curPrice;
   };
 
   const handleIncrease = () => {
@@ -36,7 +53,7 @@ export default function ProductCard({
     updateCartItem({
       id,
       title,
-      price: curPrice,
+      price: getCurrentPrice(),
       image,
       quantity: newQuantity,
     });
@@ -47,7 +64,7 @@ export default function ProductCard({
     updateCartItem({
       id,
       title,
-      price: curPrice,
+      price: getCurrentPrice(),
       image,
       quantity: newQuantity,
     });
@@ -56,18 +73,36 @@ export default function ProductCard({
   return (
     <article className="flex flex-row gap-3 p-2.5 rounded-2xl outline-[1px] bg-[#f9ebcf] outline-[#DAD2C9]">
       <Image
-       src={imgSrc.replace("../../public", "")}
+        src={imgSrc.replace("../../public", "")}
         width={100}
         height={100}
         alt="product image"
         className="rounded-[10px] h-26 w-26 object-cover"
-         onError={handleError}
+        onError={handleError}
       />
       <div className="flex flex-col justify-between w-full">
         <div className="flex flex-col gap-1 items-start">
           <span className="text-[#065b52] text-base font-bold">{title}</span>
-          <span className=" text-[#065b52] text-xs font-normal">
-            {description}
+          <span className="text-[#065b52] text-xs font-normal mb-4">
+            {/* {description} */}
+            {coffeeVariants && coffeeVariants.length > 0 ? (
+              <span className="mt-2 mr-2 flex flex-row gap-2">
+                {coffeeVariants.map((variant, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setSelectedVariant(index)}
+                    className={`px-2 py-1 rounded-lg text-xs font-bold transition-all ${
+                      selectedVariant === index
+                        ? "bg-[#065b52] text-white"
+                        : "bg-[#DAD2C9] text-[#065b52] "
+                    }`}
+                  >
+                    {variant.name}: {variant.price.toLocaleString("fa-IR")} هزار
+                    تومان
+                  </button>
+                ))}
+              </span>
+            ) : null}
           </span>
         </div>
         <div className="flex flex-row justify-between items-sart w-full">
@@ -75,10 +110,12 @@ export default function ProductCard({
             <span className="text-orange-300 text-xs font-normal line-through">
               {/* {prevPrice.toLocaleString("fa-IR")} */}
             </span>
-            <span className="text-[#065b52] text-xs font-bold ">
-              {curPrice.toLocaleString("fa-IR")}
-              <span className="px-0.5">هزار تومان</span>
-            </span>
+            {(!coffeeVariants || coffeeVariants.length === 0) && (
+              <span className="text-[#065b52] text-xs font-bold ">
+                {curPrice.toLocaleString("fa-IR")}
+                <span className="px-0.5">هزار تومان</span>
+              </span>
+            )}
           </div>
           <div className="flex flex-row-reverse gap-2 items-center justify-between">
             {productQuantity > 0 ? (

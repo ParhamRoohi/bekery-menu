@@ -9,7 +9,7 @@ const client = createClient({
   token: process.env.SANITY_API_TOKEN,
 });
 
-const PRODUCT_QUERY = `*[_type == "product" && isEnabled == true]{productId, title, productImage, description, category, price, isEnabled}`;
+const PRODUCT_QUERY = `*[_type == "product" && isEnabled == true]{productId, title, productImage, description, category, price, coffeeVariants[] {name, price}, isEnabled}`;
 
 export async function fetchMenuProducts(): Promise<Product[]> {
   return client.fetch(PRODUCT_QUERY, {}, { cache: "no-store" });

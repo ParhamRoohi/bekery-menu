@@ -222,7 +222,8 @@ export default function MenuClient({ products }: MenuClientProps) {
                 key={`${product.productId}-${product.title}`}
                 id={product.productId}
                 title={product.title}
-                curPrice={product.price.currentPrice}
+                curPrice={product.price?.currentPrice}
+                coffeeVariants={product.coffeeVariants}
                 image={getSanityImageUrl(product.productImage?.asset?._ref)}
                 description={product.description}
               />

@@ -1,3 +1,8 @@
+export interface CoffeeVariant {
+  name: string;
+  price: number;
+}
+
 export interface Product {
   productId: number;
   title: string;
@@ -11,8 +16,9 @@ export interface Product {
     categoryFA: string;
     categoryEN: string;
   };
-  price: {
+  price?: {
     currentPrice: number;
   };
+  coffeeVariants?: CoffeeVariant[];
   isEnabled: boolean;
 }
