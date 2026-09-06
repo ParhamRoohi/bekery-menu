@@ -1,12 +1,9 @@
 "use client";
 import Image from "next/image";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useCart } from "../../context/cart-context";
-
-type CoffeeVariant = {
-  name: string;
-  price: number;
-};
+import { useSelectedProduct } from "../../context/selected-product-context";
+import { Product, CoffeeVariant } from "../../(routes)/menu/productlist/types";
 
 type ProductCardProps = {
   id: number;
@@ -16,29 +13,44 @@ type ProductCardProps = {
   image: string;
   description?: string;
   coffeeVariants?: CoffeeVariant[];
+  product: Product; // Pass the full product object
 };
 
 export default function ProductCard({
   id,
   title,
   curPrice,
-  // prevPrice,
   image,
-  // description,
   coffeeVariants,
+  product,
 }: ProductCardProps) {
   const { cart, updateCartItem } = useCart();
+  const { selectedProductState, setSelectedProduct } = useSelectedProduct();
 
   const cartItem = cart.find((item) => item.id === id);
   const [imgSrc, setImgSrc] = useState(image);
-  // Initialize selectedVariant based on cart's saved variant if exists
-  const initialVariantIndex =
-    cartItem?.variantName && coffeeVariants
-      ? coffeeVariants.findIndex((v) => v.name === cartItem.variantName)
-      : 0;
-  const [selectedVariant, setSelectedVariant] = useState<number>(
-    initialVariantIndex >= 0 ? initialVariantIndex : 0,
-  );
+
+  // Determine if this product is the globally selected product
+  const isSelectedProduct = selectedProductState.selectedProduct?.productId === id;
+
+  // Initialize selectedVariant based on context or cart, then default to 0
+  const [selectedVariant, setSelectedVariant] = useState<number>(() => {
+    if (isSelectedProduct && selectedProductState.selectedVariantIndex !== null) {
+      return selectedProductState.selectedVariantIndex;
+    }
+    if (cartItem?.variantName && coffeeVariants) {
+      const cartVariantIndex = coffeeVariants.findIndex((v) => v.name === cartItem.variantName);
+      if (cartVariantIndex >= 0) return cartVariantIndex;
+    }
+    return 0;
+  });
+
+  // Update local selectedVariant if the global selected product changes to this product
+  useEffect(() => {
+    if (isSelectedProduct && selectedProductState.selectedVariantIndex !== null && selectedProductState.selectedVariantIndex !== selectedVariant) {
+      setSelectedVariant(selectedProductState.selectedVariantIndex);
+    }
+  }, [isSelectedProduct, selectedProductState.selectedVariantIndex, selectedVariant]);
 
   const productQuantity = cartItem ? cartItem.quantity : 0;
 
@@ -55,31 +67,48 @@ export default function ProductCard({
     return curPrice;
   };
 
-  React.useEffect(() => {
-    if (cartItem?.variantName && coffeeVariants) {
-      const cartVariantIndex = coffeeVariants.findIndex(
-        (v) => v.name === cartItem.variantName,
-      );
-      if (cartVariantIndex >= 0 && cartVariantIndex !== selectedVariant) {
-        setSelectedVariant(cartVariantIndex);
-      }
-    }
-  }, [cartItem?.variantName, coffeeVariants, selectedVariant]);
+  // This effect is no longer needed as selectedVariant is managed by context and local state
+  // React.useEffect(() => {
+  //   if (cartItem?.variantName && coffeeVariants) {
+  //     const cartVariantIndex = coffeeVariants.findIndex(
+  //       (v) => v.name === cartItem.variantName,
+  //     );
+  //     if (cartVariantIndex >= 0 && cartVariantIndex !== selectedVariant) {
+  //       setSelectedVariant(cartVariantIndex);
+  //     }
+  //   }
+  // }, [cartItem?.variantName, coffeeVariants, selectedVariant]);
 
   const handleVariantChange = (newVariantIndex: number) => {
     setSelectedVariant(newVariantIndex);
+    setSelectedProduct(product, newVariantIndex); // Update global selected product
 
-    const newVariant = coffeeVariants?.[newVariantIndex];
-    if (newVariant) {
+    // If the product is already in the cart, update its variant and price in the cart
+    if (cartItem && coffeeVariants) {
+      const newVariant = coffeeVariants[newVariantIndex];
       updateCartItem({
         id,
-        title: `${title} ( ${newVariant.name} )`,
+        title: `${title} ( ${newVariant.name} )`, // Update title with new variant
         price: newVariant.price,
         image,
-        quantity: productQuantity,
+        quantity: cartItem.quantity, // Keep existing quantity
         variantName: newVariant.name,
       });
     }
+  };
+
+  const handleAddToCart = () => {
+    const quantityToAdd = 1; // Always add 1 when clicking "افزودن"
+    const currentVariant = coffeeVariants ? coffeeVariants[selectedVariant] : null;
+
+    updateCartItem({
+      id,
+      title: currentVariant ? `${title} ( ${currentVariant.name} )` : title,
+      price: getCurrentPrice(),
+      image,
+      quantity: productQuantity + quantityToAdd,
+      variantName: currentVariant?.name,
+    });
   };
 
   const handleIncrease = () => {
@@ -137,6 +166,10 @@ export default function ProductCard({
                       selectedVariant === index
                         ? "bg-[#065b52] text-white"
                         : "bg-[#DAD2C9] text-[#065b52] "
+                    } ${
+                      isSelectedProduct && selectedVariant === index
+                        ? "ring-[#065b52]" 
+                        : ""
                     }`}
                   >
                     {variant.name}: {variant.price.toLocaleString("fa-IR")} هزار
@@ -193,9 +226,7 @@ export default function ProductCard({
               </>
             ) : (
               <button
-                onClick={() => {
-                  handleIncrease();
-                }}
+                onClick={handleAddToCart}
                 className="bg-[#bb5327] text-white px-2 py-1 rounded-lg flex flex-row gap-1.5 items-center text-sm font-bold"
               >
                 افزودن
