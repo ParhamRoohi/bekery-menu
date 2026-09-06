@@ -13,7 +13,7 @@ type ProductCardProps = {
   image: string;
   description?: string;
   coffeeVariants?: CoffeeVariant[];
-  product: Product; // Pass the full product object
+  product: Product;
 };
 
 export default function ProductCard({
@@ -30,10 +30,8 @@ export default function ProductCard({
   const cartItem = cart.find((item) => item.id === id);
   const [imgSrc, setImgSrc] = useState(image);
 
-  // Determine if this product is the globally selected product
   const isSelectedProduct = selectedProductState.selectedProduct?.productId === id;
 
-  // Initialize selectedVariant based on context or cart, then default to 0
   const [selectedVariant, setSelectedVariant] = useState<number>(() => {
     if (isSelectedProduct && selectedProductState.selectedVariantIndex !== null) {
       return selectedProductState.selectedVariantIndex;
@@ -45,7 +43,6 @@ export default function ProductCard({
     return 0;
   });
 
-  // Update local selectedVariant if the global selected product changes to this product
   useEffect(() => {
     if (isSelectedProduct && selectedProductState.selectedVariantIndex !== null && selectedProductState.selectedVariantIndex !== selectedVariant) {
       setSelectedVariant(selectedProductState.selectedVariantIndex);
@@ -81,24 +78,24 @@ export default function ProductCard({
 
   const handleVariantChange = (newVariantIndex: number) => {
     setSelectedVariant(newVariantIndex);
-    setSelectedProduct(product, newVariantIndex); // Update global selected product
+    setSelectedProduct(product, newVariantIndex); 
 
-    // If the product is already in the cart, update its variant and price in the cart
+ 
     if (cartItem && coffeeVariants) {
       const newVariant = coffeeVariants[newVariantIndex];
       updateCartItem({
         id,
-        title: `${title} ( ${newVariant.name} )`, // Update title with new variant
+        title: `${title} ( ${newVariant.name} )`, 
         price: newVariant.price,
         image,
-        quantity: cartItem.quantity, // Keep existing quantity
+        quantity: cartItem.quantity, 
         variantName: newVariant.name,
       });
     }
   };
 
   const handleAddToCart = () => {
-    const quantityToAdd = 1; // Always add 1 when clicking "افزودن"
+    const quantityToAdd = 1; 
     const currentVariant = coffeeVariants ? coffeeVariants[selectedVariant] : null;
 
     updateCartItem({
@@ -155,7 +152,7 @@ export default function ProductCard({
         <div className="flex flex-col gap-1 items-start">
           <span className="text-[#065b52] text-base font-bold">{title}</span>
           <span className="text-[#065b52] text-xs font-normal mb-4">
-            {/* {description} */}
+
             {coffeeVariants && coffeeVariants.length > 0 ? (
               <span className="mt-2 mr-2 flex flex-row gap-2">
                 {coffeeVariants.map((variant, index) => (
@@ -182,9 +179,9 @@ export default function ProductCard({
         </div>
         <div className="flex flex-row justify-between items-sart w-full">
           <div className="flex flex-col items-start gap-1">
-            <span className="text-orange-300 text-xs font-normal line-through">
+            {/* <span className="text-orange-300 text-xs font-normal line-through"> */}
               {/* {prevPrice.toLocaleString("fa-IR")} */}
-            </span>
+            {/* </span> */}
             {(!coffeeVariants || coffeeVariants.length === 0) && (
               <span className="text-[#065b52] text-xs font-bold ">
                 {curPrice.toLocaleString("fa-IR")}
