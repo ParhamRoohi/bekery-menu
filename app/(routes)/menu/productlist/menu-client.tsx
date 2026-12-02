@@ -8,6 +8,8 @@ import { useCart } from "../../../context/cart-context";
 import { SelectedProductProvider } from "../../../context/selected-product-context";
 import { Product } from "./types";
 
+const EXTRA_CATEGORY_FA = "اکسترا";
+
 const CATEGORY_ORDER = [
   "نوشیدنی گرم بر پایه قهوه",
   "نوشیدنی سرد بر پایه قهوه",
@@ -23,6 +25,7 @@ const CATEGORY_ORDER = [
   // "نان",
   // "صبحانه و میان وعده",
   // "کمبو",
+  EXTRA_CATEGORY_FA,
 ];
 
 const BASE_PRODUCT_NAMES = [
@@ -39,14 +42,14 @@ const BASE_PRODUCT_NAMES = [
   "Three Milk Cake",
 ];
 
-function getSanityImageUrl(ref: string) {
+function getSanityImageUrl(ref?: string) {
   if (!ref || typeof ref !== "string" || !ref.startsWith("image-")) {
-    return "/images/placeholder.png";
+    return "";
   }
 
   const parts = ref.split("-");
   if (parts.length < 4) {
-    return "/images/placeholder.png";
+    return "";
   }
 
   return `https://cdn.sanity.io/images/gw9pds6y/production/${parts[1]}-${parts[2]}.${parts[3]}`;
@@ -72,7 +75,8 @@ export default function MenuClient({ products }: MenuClientProps) {
   const groupedProducts = useMemo(() => {
     const groups = products.reduce(
       (acc, product) => {
-        const category = product.category.categoryFA.trim();
+        const category = product.category?.categoryFA?.trim();
+        if (!category) return acc;
         if (!acc[category]) acc[category] = [];
         acc[category].push(product);
         return acc;
@@ -108,6 +112,9 @@ export default function MenuClient({ products }: MenuClientProps) {
 
   const categories = useMemo(() => {
     return Object.keys(groupedProducts).sort((a, b) => {
+      if (a === EXTRA_CATEGORY_FA) return 1;
+      if (b === EXTRA_CATEGORY_FA) return -1;
+
       const indexA = CATEGORY_ORDER.indexOf(a);
       const indexB = CATEGORY_ORDER.indexOf(b);
 
@@ -254,6 +261,7 @@ export default function MenuClient({ products }: MenuClientProps) {
                   coffeeVariants={product.coffeeVariants}
                   image={getSanityImageUrl(product.productImage?.asset?._ref)}
                   description={product.description}
+                  showDescription={category === EXTRA_CATEGORY_FA}
                   product={product}
                 />
               ))}

@@ -10,8 +10,9 @@ type ProductCardProps = {
   title: string;
   curPrice: number;
   prevPrice?: number;
-  image: string;
+  image?: string;
   description?: string;
+  showDescription?: boolean;
   coffeeVariants?: CoffeeVariant[];
   product: Product;
 };
@@ -20,7 +21,9 @@ export default function ProductCard({
   id,
   title,
   curPrice,
-  image,
+  image = "",
+  description,
+  showDescription = false,
   coffeeVariants,
   product,
 }: ProductCardProps) {
@@ -64,7 +67,7 @@ export default function ProductCard({
     return curPrice;
   };
 
-  // This effect is no longer needed as selectedVariant is managed by context and local state
+
   // React.useEffect(() => {
   //   if (cartItem?.variantName && coffeeVariants) {
   //     const cartVariantIndex = coffeeVariants.findIndex(
@@ -140,17 +143,24 @@ export default function ProductCard({
 
   return (
     <article className="flex flex-row gap-3 p-2.5 rounded-2xl outline-[1px] bg-[#f9ebcf] outline-[#DAD2C9]">
-      <Image
-        src={imgSrc.replace("../../public", "")}
-        width={100}
-        height={100}
-        alt="product image"
-        className="rounded-[10px] h-26 w-26 object-cover"
-        onError={handleError}
-      />
+      {imgSrc ? (
+        <Image
+          src={imgSrc.replace("../../public", "")}
+          width={100}
+          height={100}
+          alt="product image"
+          className="rounded-[10px] h-26 w-26 object-cover"
+          onError={handleError}
+        />
+      ) : null}
       <div className="flex flex-col justify-between w-full">
         <div className="flex flex-col gap-1 items-start">
           <span className="text-[#065b52] text-base font-bold">{title}</span>
+          {showDescription && description ? (
+            <span className="text-[#065b52] text-xs font-normal mb-2">
+              {description}
+            </span>
+          ) : null}
           <span className="text-[#065b52] text-xs font-normal mb-4">
 
             {coffeeVariants && coffeeVariants.length > 0 ? (

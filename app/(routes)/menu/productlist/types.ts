@@ -6,12 +6,12 @@ export interface CoffeeVariant {
 export interface Product {
   productId: number;
   title: string;
-  productImage: {
-    asset: {
-      _ref: string;
+  productImage?: {
+    asset?: {
+      _ref?: string;
     };
   };
-  description: string;
+  description?: string;
   category: {
     categoryFA: string;
     categoryEN: string;
