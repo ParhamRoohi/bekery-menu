@@ -17,6 +17,13 @@ type ProductCardProps = {
   product: Product;
 };
 
+const FALLBACK_IMAGE = "/images/icon.jpg";
+
+function normalizeImageSrc(src?: string) {
+  const cleaned = src?.replace("../../public", "").trim();
+  return cleaned || FALLBACK_IMAGE;
+}
+
 export default function ProductCard({
   id,
   title,
@@ -31,7 +38,11 @@ export default function ProductCard({
   const { selectedProductState, setSelectedProduct } = useSelectedProduct();
 
   const cartItem = cart.find((item) => item.id === id);
-  const [imgSrc, setImgSrc] = useState(image);
+  const [imgSrc, setImgSrc] = useState(() => normalizeImageSrc(image));
+
+  useEffect(() => {
+    setImgSrc(normalizeImageSrc(image));
+  }, [image]);
 
   const isSelectedProduct = selectedProductState.selectedProduct?.productId === id;
 
@@ -55,9 +66,9 @@ export default function ProductCard({
   const productQuantity = cartItem ? cartItem.quantity : 0;
 
   const handleError = () => {
-    setImgSrc(
-      "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
-    );
+    if (imgSrc !== FALLBACK_IMAGE) {
+      setImgSrc(FALLBACK_IMAGE);
+    }
   };
 
   const getCurrentPrice = () => {
@@ -143,16 +154,14 @@ export default function ProductCard({
 
   return (
     <article className="flex flex-row gap-3 p-2.5 rounded-2xl outline-[1px] bg-[#f9ebcf] outline-[#DAD2C9]">
-      {imgSrc ? (
-        <Image
-          src={imgSrc.replace("../../public", "")}
-          width={100}
-          height={100}
-          alt="product image"
-          className="rounded-[10px] h-26 w-26 object-cover"
-          onError={handleError}
-        />
-      ) : null}
+      <Image
+        src={imgSrc}
+        width={100}
+        height={100}
+        alt={title || "product image"}
+        className="rounded-[10px] h-26 w-26 shrink-0 object-cover"
+        onError={handleError}
+      />
       <div className="flex flex-col justify-between w-full">
         <div className="flex flex-col gap-1 items-start">
           <span className="text-[#065b52] text-base font-bold">{title}</span>

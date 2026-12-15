@@ -42,14 +42,16 @@ const BASE_PRODUCT_NAMES = [
   "Three Milk Cake",
 ];
 
+const FALLBACK_PRODUCT_IMAGE = "/images/icon.jpg";
+
 function getSanityImageUrl(ref?: string) {
   if (!ref || typeof ref !== "string" || !ref.startsWith("image-")) {
-    return "";
+    return FALLBACK_PRODUCT_IMAGE;
   }
 
   const parts = ref.split("-");
   if (parts.length < 4) {
-    return "";
+    return FALLBACK_PRODUCT_IMAGE;
   }
 
   return `https://cdn.sanity.io/images/gw9pds6y/production/${parts[1]}-${parts[2]}.${parts[3]}`;

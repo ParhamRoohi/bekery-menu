@@ -16,7 +16,6 @@ type CartItem = {
 export default function Page() {
   const { cart, updateCartItem } = useCart();
 
-  // Calculate total cart price
   const totalPrice = cart.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0,
